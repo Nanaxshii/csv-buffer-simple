@@ -1,0 +1,188 @@
+{
+  "registrationInformation": {
+    "boardingPackageId": "",
+    "boardingFlow": "",
+    "mode": "",
+    "salesRepId": ""
+  },
+  "integrationInformation": {
+    "oauth2": [
+      {
+        "client_id": "",
+        "state": ""
+      }
+    ],
+    "tenantConfigurations": [
+      {
+        "solutionId": "",
+        "tenantInformation": {
+          "tenantId": ""
+        }
+      }
+    ],
+    "msd": {
+      "customerId": ""
+    }
+  },
+  "organizationInformation": {
+    "organizationId": "{{merchantId}}",
+    "parentOrganizationId": "apitester00",
+    "type": "MERCHANT",
+    "status": "",
+    "configurable": false,
+    "businessInformation": {
+      "name": "{{merchantName}}",
+      "locale": "",
+      "localizedNames": {
+        "romaji": "",
+        "katakana": "",
+        "japanese": ""
+      },
+      "doingBusinessAs": "",
+      "description": "",
+      "startDate": "",
+      "address": {
+        "country": "{{country}}",
+        "address1": "{{addressLine1}}",
+        "address2": "{{addressLine2}}",
+        "locality": "{{city}}",
+        "administrativeArea": "{{state}}",
+        "postalCode": "{{postalOrZipCode}}"
+      },
+      "timeZone": "{{timeZone}}",
+      "websiteUrl": "{{websiteUrl}}",
+      "type": "",
+      "taxId": "",
+      "phoneNumber": "{{phone}}",
+      "businessContact": {
+        "firstName": "{{businessContact_firstName}}",
+        "middleName": "",
+        "lastName": "{{businessContact_lastName}}",
+        "phoneNumber": "{{businessContact_phone}}",
+        "email": "{{businessContact_emailAddress}}"
+      },
+      "technicalContact": {
+        "firstName": "{{technicalContact_firstName}}",
+        "middleName": "",
+        "lastName": "{{technicalContact_lastName}}",
+        "phoneNumber": "{{technicalContact_phone}}",
+        "email": "{{technicalContact_emailAddress}}"
+      },
+      "emergencyContact": {
+        "firstName": "{{emergencyContact_firstName}}",
+        "middleName": "",
+        "lastName": "{{emergencyContact_lastName}}",
+        "phoneNumber": "{{emergencyContact_phone}}",
+        "email": "{{emergencyContact_emailAddress}}"
+      },
+      "merchantCategoryCode": "{{categoryCode}}"
+    }
+  },
+  "productInformation": {
+    "selectedProducts": {
+      "payments": {
+        "cardProcessing": {
+          "configurationInformation": {
+            "configurations": {
+              "common": {
+                "processors": {
+                  "VPC": {
+                    "merchantId": "{{acquiringMerchantId}}",
+                    "batchGroup": "{{batchGroup}}",
+                    "merchantVerificationValue": "{{verificationValue}}",
+                    "sicCode": "{{standardIndustryCode}}",
+                    "quasiCash": "{{quasiCashEnabled}}",
+                    "enableTransactionReferenceNumber": "{{transRefNumberEnabled}}",
+                    "enableAutoAuthReversalAfterVoid": "{{autoAuthReversalAfterVoid}}",
+                    "ignoreAddressVerificationSystem": "{{relaxAvs}}",
+                    "relaxAddressVerificationSystemAllowExpiredCard": "{{relaxAvsAllowExpiredCard}}",
+                    "relaxAddressVerificationSystemAllowZipWithoutCountry": "{{relaxAvsAllowZipWithoutCountry}}",
+                    "enablePartialAuth": "{{partialAuthEnabled}}",
+                    "masterCardAssignedId": "{{masterCardAssignedID}}",
+                    "enableInterchangeOptimization": "{{interchangeOptimizationEnabled}}",
+                    "enableSplitShipment": "{{splitShipmentEnabled}}",
+                    "defaultAuthTypeCode": "{{mcDefaultAuthType}}",
+                    "acquirer": {
+                      "institutionId": "{{acquiringInstitutionId}}",
+                      "interbankCardAssociationId": "{{acquirerIca}}",
+                      "countryCode": "{{acquirerCountryCode}}",
+                      "fileDestinationBin": "{{acquirerFileDestinationBin}}"
+                    },
+                    "paymentTypes": {
+                      "_note_currencies": "THB ไม่มีใน CyberSource currency list — PA_MID/TID-*-THB จาก CSV ยังไม่สามารถ map currency code ได้",
+                      "VISA": {
+                        "enabled": true,
+                        "currencies": {
+                          "THB (ไม่มีใน CyberSource)": {
+                            "processorMerchantId": "{{PA_MID-VISA-THB}}",
+                            "terminalId": "{{PA_TID-VISA-THB}}"
+                          }
+                        }
+                      },
+                      "MASTERCARD": {
+                        "enabled": true,
+                        "currencies": {
+                          "THB (ไม่มีใน CyberSource)": {
+                            "processorMerchantId": "{{PA_MID-MASTERCARD-THB}}",
+                            "terminalId": "{{PA_TID-MASTERCARD-THB}}"
+                          }
+                        }
+                      },
+                      "JCB": {
+                        "enabled": true,
+                        "currencies": {
+                          "THB (ไม่มีใน CyberSource)": {
+                            "processorMerchantId": "{{PA_MID-JCB-THB}}",
+                            "terminalId": "{{PA_TID-JCB-THB}}"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "merchantCategoryCode": "{{standardIndustryCode}}"
+              }
+            }
+          }
+        },
+        "payerAuthentication": {
+          "configurationInformation": {
+            "configurations": {
+              "cardTypes": {
+                "verifiedByVisa": {
+                  "currencies": [
+                    {
+                      "acquirerId": "{{acquiringInstitutionId}}",
+                      "processorMerchantId": "{{PA_MID-VISA-THB}}"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "documentInformation": {
+    "signedDocuments": [
+      {
+        "documentId": ""
+      }
+    ]
+  },
+
+  "_csvFieldsNotInJson": {
+    "note": "fields เหล่านี้มีใน CSV แต่ไม่มีใน CyberSource JSON template",
+    "fields": [
+      "recordId",
+      "operation",
+      "emailAddress",
+      "skipProcessor",
+      "processorName",
+      "directConnectProgram",
+      "airlineDataEnabled",
+      "disableBillToStateLengthValidation"
+    ]
+  }
+}
