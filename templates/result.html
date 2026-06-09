@@ -1,72 +1,136 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Results</title>
+    <title>Results · CSV Reader</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <style>
-        .category-badge { font-size: 0.7rem; }
-        .cyber-field { font-family: monospace; font-size: 0.82rem; color: #0d6efd; }
-        .csv-field { font-family: monospace; font-size: 0.82rem; color: #6c757d; }
-        .value-cell { font-size: 0.85rem; word-break: break-all; }
-        .empty-val { color: #ccc; font-style: italic; }
-        pre { font-size: 0.78rem; max-height: 520px; overflow: auto; }
-        .tab-content { padding-top: 1rem; }
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body { background: #f8fafc; color: var(--text-main); font-family: 'Inter', system-ui, sans-serif; }
+
+        /* Navbar */
+        .navbar { background: var(--primary); padding: 1.25rem 0; }
+        .navbar-brand { font-weight: 700; font-size: 1.25rem; color: #fff !important; letter-spacing: -0.3px; }
+        .navbar-brand span { color: rgba(255,255,255,0.65); }
+        .nav-version { font-size: 0.75rem; background: rgba(255,255,255,0.2); color: #fff; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600; }
+
+        /* Page header */
+        .page-header { padding: 2rem 0 1.5rem; border-bottom: 1px solid var(--border); background: #fff; margin-bottom: 1.5rem; }
+        .page-header h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
+        .meta-pill { font-size: 0.78rem; background: var(--primary-light); color: var(--primary); padding: 0.25rem 0.7rem; border-radius: 20px; font-weight: 500; }
+
+        /* Buttons */
+        .btn-primary { background: var(--primary); border-color: var(--primary); font-weight: 600; border-radius: 8px; }
+        .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .btn-outline-primary { color: var(--primary); border-color: var(--primary); font-weight: 600; border-radius: 8px; }
+        .btn-outline-primary:hover { background: var(--primary); border-color: var(--primary); }
+        .btn-outline-secondary { border-radius: 8px; font-weight: 600; }
+
+        /* Record card */
+        .record-card { border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden; }
+        .record-header { background: var(--primary); color: #fff; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+        .record-header .title { font-weight: 700; font-size: 0.95rem; }
+        .record-header .subtitle { font-size: 0.78rem; opacity: 0.8; margin-top: 0.1rem; }
+
+        /* Tabs */
+        .nav-tabs { border-bottom: 1px solid var(--border); padding: 0 1.25rem; background: #f8fafc; }
+        .nav-tabs .nav-link { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border: none; border-bottom: 2px solid transparent; padding: 0.65rem 0.9rem; margin-bottom: -1px; }
+        .nav-tabs .nav-link.active { color: var(--primary); border-bottom-color: var(--primary); background: transparent; font-weight: 600; }
+        .tab-content { padding: 1.25rem; }
+
+        /* Table */
+        .map-table { font-size: 0.82rem; }
+        .map-table thead th { background: var(--primary-light); color: var(--primary); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; border-color: var(--border); padding: 0.75rem 1.25rem; }
+        .map-table td { border-color: var(--border); vertical-align: middle; padding: 0.65rem 1.25rem; }
+        .cat-row td { background: #f1f5f9; color: var(--text-main); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.5rem 1.25rem; }
+        .cyber-field { font-family: monospace; color: var(--primary); }
+        .csv-field { font-family: monospace; color: var(--text-muted); }
+        .empty-val { color: #cbd5e1; font-style: italic; }
+        .badge-unmapped { font-size: 0.7rem; background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 10px; font-weight: 600; }
+
+        /* JSON */
+        pre { font-size: 0.78rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; max-height: 520px; overflow: auto; }
+
+        /* Footer */
+        footer { color: var(--text-muted); font-size: 0.78rem; }
     </style>
 </head>
-<body class="bg-light">
-<div class="container-fluid mt-4 px-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">Results</h4>
-        <a href="/" class="btn btn-outline-secondary btn-sm">⬆ Upload ใหม่</a>
-    </div>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container-fluid px-4">
+            <span class="navbar-brand">CSV<span> Reader</span></span>
+            <span class="nav-version">v2.0</span>
+        </div>
+    </nav>
 
-    <div class="card mb-3">
-        <div class="card-body py-2">
-            <strong>Organization ID:</strong> {{ meta.get('organizationId', '—') }} &nbsp;|&nbsp;
-            <strong>Boarding Request ID:</strong> {{ meta.get('boardingRequestId', '—') }} &nbsp;|&nbsp;
-            <strong>Total Records:</strong> <span class="badge bg-primary">{{ records|length }}</span>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h2>Mapping Results</h2>
+                    <div class="d-flex gap-2 mt-1 flex-wrap">
+                        {% if meta.get('organizationId') %}
+                        <span class="meta-pill">Org: {{ meta.get('organizationId') }}</span>
+                        {% endif %}
+                        {% if meta.get('boardingRequestId') %}
+                        <span class="meta-pill">Request: {{ meta.get('boardingRequestId') }}</span>
+                        {% endif %}
+                        <span class="meta-pill">{{ records|length }} record{{ 's' if records|length != 1 }}</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary btn-sm" onclick="downloadAll()">⬇ Download All (.json)</button>
+                    <a href="/" class="btn btn-outline-secondary btn-sm">↑ Upload New File</a>
+                </div>
+            </div>
         </div>
     </div>
 
-    {% for rec in records %}
-    {% set rid = loop.index %}
-    <div class="card mb-4 shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-bold">Record #{{ rid }} — {{ rec.raw.get('merchantName', '') }}</span>
-            <button class="btn btn-success btn-sm"
-                onclick="downloadJson({{ rid }})">⬇ Download JSON</button>
-        </div>
-        <div class="card-body">
+    <div class="container-fluid px-4 pb-4">
+        {% for rec in records %}
+        {% set rid = loop.index %}
+        <div class="record-card">
+            <div class="record-header">
+                <div>
+                    <div class="title">Record #{{ rid }} — {{ rec.raw.get('merchantName', '') }}</div>
+                    <div class="subtitle">Merchant ID: {{ rec.raw.get('merchantId', '—') }}</div>
+                </div>
+                <button class="btn btn-sm btn-outline-light fw-semibold" onclick="downloadJson({{ rid }})">⬇ Download JSON</button>
+            </div>
+
             <!-- Tabs -->
-            <ul class="nav nav-tabs" id="tab-{{ rid }}" role="tablist">
+            <ul class="nav nav-tabs" id="tab-{{ rid }}">
                 <li class="nav-item">
-                    <button class="nav-link active" data-bs-toggle="tab"
-                        data-bs-target="#table-{{ rid }}" type="button">📋 ตาราง</button>
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#table-{{ rid }}" type="button">Table View</button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab"
-                        data-bs-target="#json-{{ rid }}" type="button">{ } JSON</button>
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#json-{{ rid }}" type="button">JSON</button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab"
-                        data-bs-target="#unmapped-{{ rid }}" type="button">
-                        ⚠ ไม่ได้ map
-                        <span class="badge bg-warning text-dark ms-1">{{ rec.unmapped|length }}</span>
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#unmapped-{{ rid }}" type="button">
+                        Unmapped Fields
+                        {% if rec.unmapped %}<span class="badge-unmapped ms-1">{{ rec.unmapped|length }}</span>{% endif %}
                     </button>
                 </li>
             </ul>
 
-            <div class="tab-content" id="tabContent-{{ rid }}">
-
-                <!-- TABLE TAB -->
+            <div class="tab-content">
+                <!-- TABLE -->
                 <div class="tab-pane fade show active" id="table-{{ rid }}">
                     {% set current_cat = namespace(name='') %}
-                    <table class="table table-sm table-bordered table-hover mb-0">
-                        <thead class="table-dark">
+                    <table class="table map-table mb-0">
+                        <thead>
                             <tr>
-                                <th style="width:160px">Category</th>
-                                <th>CyberSource Field</th>
-                                <th>CSV Field</th>
+                                <th style="width:200px">CyberSource Field</th>
+                                <th style="width:200px">CSV Field</th>
                                 <th>Value</th>
                             </tr>
                         </thead>
@@ -74,64 +138,68 @@
                         {% for r in rec.table_rows %}
                             {% if r.category != current_cat.name %}
                                 {% set current_cat.name = r.category %}
-                                <tr class="table-secondary">
-                                    <td colspan="4" class="fw-semibold">{{ r.category }}</td>
-                                </tr>
+                                <tr class="cat-row"><td colspan="3">{{ r.category }}</td></tr>
                             {% endif %}
                             <tr>
-                                <td></td>
                                 <td><span class="cyber-field">{{ r.cyber_field }}</span></td>
                                 <td><span class="csv-field">{{ r.csv_field }}</span></td>
-                                <td class="value-cell">
-                                    {% if r.value %}{{ r.value }}
-                                    {% else %}<span class="empty-val">(ว่าง)</span>{% endif %}
-                                </td>
+                                <td>{% if r.value %}{{ r.value }}{% else %}<span class="empty-val">—</span>{% endif %}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                 </div>
 
-                <!-- JSON TAB -->
+                <!-- JSON -->
                 <div class="tab-pane fade" id="json-{{ rid }}">
-                    <pre id="json-data-{{ rid }}" class="bg-light border rounded p-3">{{ rec.mapped_json }}</pre>
+                    <pre id="json-data-{{ rid }}">{{ rec.mapped_json }}</pre>
                 </div>
 
-                <!-- UNMAPPED TAB -->
+                <!-- UNMAPPED -->
                 <div class="tab-pane fade" id="unmapped-{{ rid }}">
                     {% if rec.unmapped %}
-                    <table class="table table-sm table-bordered table-warning mb-0">
+                    <table class="table map-table mb-0">
                         <thead><tr><th>CSV Field</th><th>Value</th></tr></thead>
                         <tbody>
                         {% for k, v in rec.unmapped.items() %}
                         <tr>
                             <td><span class="csv-field">{{ k }}</span></td>
-                            <td class="value-cell">{{ v }}</td>
+                            <td>{{ v }}</td>
                         </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                     {% else %}
-                    <p class="text-muted mt-2">ทุก field ถูก map แล้ว</p>
+                    <p class="text-muted mb-0">All fields are mapped.</p>
                     {% endif %}
                 </div>
-
             </div>
         </div>
-    </div>
-    {% endfor %}
-</div>
+        {% endfor %}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-function downloadJson(rid) {
-    const data = document.getElementById('json-data-' + rid).innerText;
-    const blob = new Blob([data], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'record_' + rid + '.json';
-    a.click();
-}
-</script>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function downloadJson(rid) {
+        const data = document.getElementById('json-data-' + rid).innerText;
+        const blob = new Blob([data], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'record_' + rid + '.json';
+        a.click();
+    }
+    function downloadAll() {
+        const all = [];
+        document.querySelectorAll('[id^="json-data-"]').forEach(el => {
+            try { all.push(JSON.parse(el.innerText)); } catch(e) {}
+        });
+        const blob = new Blob([JSON.stringify(all, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'all_records.json';
+        a.click();
+    }
+    </script>
 </body>
 </html>
